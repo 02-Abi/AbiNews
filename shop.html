@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI News Aggregator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f4f9;
+      color: #333;
+    }
+
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 1rem 2rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2rem;
+    }
+
+    .search-bar {
+      margin: 1rem auto;
+      text-align: center;
+    }
+
+    .search-bar input {
+      width: 80%;
+      max-width: 400px;
+      padding: 0.7rem;
+      border: 1px solid #ccc;
+      border-radius: 25px;
+      outline: none;
+    }
+
+    .news-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: transform 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 1rem;
+    }
+
+    .card-content h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      color: #111827;
+    }
+
+    .card-content p {
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .card-content a {
+      display: inline-block;
+      margin-top: 0.7rem;
+      text-decoration: none;
+      color: #2563eb;
+      font-weight: bold;
+    }
+
+    footer {
+      background: #111827;
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 500px) {
+      header h1 {
+        font-size: 1.5rem;
+      }
+      .search-bar input {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI News Aggregator</h1>
+    <p>Stay updated with the latest AI & Tech news</p>
+  </header>
+
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="Search AI news...">
+  </div>
+
+  <section class="news-container" id="news-container">
+    <!-- News articles will load here dynamically -->
+  </section>
+
+  <footer>
+    <p>© 2025 AI News Aggregator | Built with HTML, CSS & JS</p>
+  </footer>
+
+  <script>
+    const apiKey = "8a2be30d90294c3eafdc585e61bdc14b"; // Get a free key from https://newsapi.org/
+    const newsContainer = document.getElementById("news-container");
+    const searchInput = document.getElementById("search");
+
+    async function fetchNews(query = "artificial intelligence") {
+      newsContainer.innerHTML = "<p>Loading news...</p>";
+      try {
+        const res = await fetch(
+          `https://newsapi.org/v2/everything?q=${query}&sortBy=publishedAt&apiKey=${apiKey}`
+        );
+        const data = await res.json();
+        if (data.articles.length === 0) {
+          newsContainer.innerHTML = "<p>No articles found.</p>";
+          return;
+        }
+        displayNews(data.articles);
+      } catch (error) {
+        newsContainer.innerHTML = "<p>Failed to fetch news. Please try again later.</p>";
+      }
+    }
+
+    function displayNews(articles) {
+      newsContainer.innerHTML = "";
+      articles.forEach((article) => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+
+        card.innerHTML = `
+          <img src="${article.urlToImage || 'https://via.placeholder.com/400'}" alt="News Image">
+          <div class="card-content">
+            <h3>${article.title}</h3>
+            <p>${article.description || ""}</p>
+            <a href="${article.url}" target="_blank">Read More</a>
+          </div>
+        `;
+        newsContainer.appendChild(card);
+      });
+    }
+
+    // Event listener for search
+    searchInput.addEventListener("keyup", (e) => {
+      if (e.key === "Enter") {
+        fetchNews(searchInput.value);
+      }
+    });
+
+    // Fetch default news on load
+    fetchNews();
+  </script>
+</body>
+</html>
